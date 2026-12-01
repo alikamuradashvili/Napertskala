@@ -2,3 +2,13 @@
 .site-git-history-backup/
 .wrangler/
 tools/cloudflared.exe
+
+# Private Windows server configuration and runtime
+/runtime/
+/secrets/
+/Transfer/
+/tools/
+/Tunnel.local.yml
+.env*
+!.env.example
+*.token

@@ -288,3 +288,38 @@ Use `start-site.cmd` from the main project folder. If the bundled runtime is lat
 start-site.cmd install
 start-site.cmd
 ```
+
+## Windows production launchers
+
+Use the new `Start.bat`, `Restart.bat`, and `Stop.bat` in the repository root.
+They open visible CMD windows for the website and Cloudflare Tunnel. They check
+process creation times before stopping owned process trees and use a global
+mutex to prevent duplicate website or Tunnel workers. Wrangler runs without
+interactive crash-report prompts and restarts after exiting. The Tunnel waits
+for an HTTP 200 response from `http://127.0.0.1:3000` before connecting.
+Both the website listener and Tunnel origin use IPv4 loopback explicitly.
+
+Preparation:
+
+1. Install Node.js 22.13+ and the locked website dependencies, then build from
+   `site` with `pnpm install --frozen-lockfile` and `pnpm run build`.
+2. Place the official Windows cloudflared executable at `tools/cloudflared.exe`.
+3. Save the existing Tunnel token in `secrets/tunnel.token`, never in a command
+   line or a committed file. Restrict this directory to the server user and SYSTEM.
+4. Copy `Tunnel.example.yml` to ignored `Tunnel.local.yml` if local changes are
+   needed. The launcher also accepts the example directly. Use the matching
+   existing Tunnel and domain routes; do not create a replacement Tunnel.
+5. Preserve the server's existing `site/.env.local` and `.wrangler/state` database
+   and uploaded files. Stop the website and back up state before restoring data.
+6. Double-click `Start.bat`. To restart or stop both owned processes, use the
+   corresponding BAT file. Closing an individual CMD window stops its worker.
+
+The launchers work from a repository checkout (`site/package.json`) or the
+existing parent-folder deployment (`site/site/package.json`). Their runtime PID
+records, private token, local YAML configuration, dependencies and generated
+build output are excluded from Git. Application output appears in the CMD
+windows; `runtime` stores process records, not a complete log history.
+
+The watchdog retries exited processes; it does not automatically recover a
+process that remains alive but stops responding. `Restart.bat` is the recovery
+command for that situation. Keep the computer awake and connected to the network.
