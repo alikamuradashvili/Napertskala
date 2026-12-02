@@ -3,6 +3,7 @@
 import { ArrowLeft, Languages, LockKeyhole, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
+import { whatsappLink } from '@/lib/whatsapp';
 
 type Lang = 'ka' | 'en';
 
@@ -97,7 +98,7 @@ export default function PrivacyPolicy() {
           <p className="mt-2 text-sm text-zinc-400">Gori, Georgia<br />+995 568 88 41 35</p>
           <div className="mt-5 grid gap-3">
             <a href={`tel:${phone}`} className="flex h-11 items-center justify-center gap-2 rounded-full bg-orange-500 text-sm font-black text-black hover:bg-orange-400"><Phone className="h-4 w-4" />{t.call}</a>
-            <a href={`https://wa.me/${phone.replace('+', '')}`} target="_blank" rel="noreferrer" className="flex h-11 items-center justify-center gap-2 rounded-full border border-white/15 text-sm font-black hover:border-[#25D366] hover:text-[#25D366]"><MessageCircle className="h-4 w-4" />{t.whatsapp}</a>
+            <a href={whatsappLink(`https://wa.me/${phone.replace('+', '')}`, lang, lang === 'ka' ? 'კონფიდენციალურობის საკითხზე გიკავშირდებით.' : 'I have a privacy question.')} target="_blank" rel="noreferrer" className="flex h-11 items-center justify-center gap-2 rounded-full border border-white/15 text-sm font-black hover:border-[#25D366] hover:text-[#25D366]"><MessageCircle className="h-4 w-4" />{t.whatsapp}</a>
           </div>
         </div>
       </aside>
