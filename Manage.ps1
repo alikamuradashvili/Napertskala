@@ -1,6 +1,10 @@
 param([ValidateSet('Start','Restart','Stop','SiteWorker','TunnelWorker')][string]$Action='Start')
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
+if((Test-Path (Join-Path $root 'runtime\background.enabled')) -and $Action -in @('Start','Restart','Stop')){
+ & (Join-Path $root 'Control-Background.ps1') $Action
+ exit $LASTEXITCODE
+}
 $app=Join-Path $root 'site'
 if(!(Test-Path (Join-Path $app 'package.json'))) { $app=Join-Path $root 'site\site' }
 New-Item -ItemType Directory -Path (Join-Path $root 'runtime') -Force | Out-Null
@@ -8,6 +12,7 @@ $tunnelConfig=Join-Path $root 'Tunnel.local.yml'
 if(!(Test-Path $tunnelConfig)) { $tunnelConfig=Join-Path $root 'Tunnel.example.yml' }
 $state=Join-Path $root 'runtime'
 $node=Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe'
+if ($env:NAPERTSKALA_NODE) { $node=$env:NAPERTSKALA_NODE }
 if (!(Test-Path $node)) { $node=(Get-Command node.exe -ErrorAction Stop).Source }
 $env:PATH="$(Split-Path $node);$env:PATH"
 $env:WRANGLER_SEND_METRICS='false'
@@ -99,4 +104,4 @@ Write-Host 'Website: http://127.0.0.1:3000'
 if((Test-Path "$root\tools\cloudflared.exe") -and (Test-Path $tunnelConfig)) {
  StartOwned 'tunnel' 'TunnelWorker'
  Write-Host 'Tunnel started; check public URL and runtime logs.'
-} else { Write-Warning 'Tunnel not configured: tools\cloudflared.exe and Tunnel.local.yml (or Tunnel.example.yml) required.' }
+} else { Write-Warning 'Tunnel not configured: tools\cloudflared.exe and Tunnel.local.yml required.' }

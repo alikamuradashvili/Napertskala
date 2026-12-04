@@ -323,3 +323,36 @@ windows; `runtime` stores process records, not a complete log history.
 The watchdog retries exited processes; it does not automatically recover a
 process that remains alive but stops responding. `Restart.bat` is the recovery
 command for that situation. Keep the computer awake and connected to the network.
+
+## Unattended Windows background operation
+
+For an always-on Windows server, right-click `Install-Background.bat` and select
+**Run as administrator** once. It registers `Napertskala Server Supervisor` as a
+SYSTEM scheduled task, triggered at Windows startup and retried every minute
+with duplicate instances ignored. It requires no Windows sign-in or stored
+Windows password. Administrator approval is required to create or update it.
+
+The installer records the verified Node executable path in ignored
+`runtime/server-settings.json`. Keep that Node installation available. Existing
+website dependencies and the production build must already be present, together
+with `tools/cloudflared.exe` and private `secrets/tunnel.token`.
+
+In this mode, `Start.bat`, `Restart.bat` and `Stop.bat` signal the background
+supervisor. The CMD windows can be closed. An intentional stop persists until
+Start is requested; the supervisor remains available. The supervisor restarts
+exited workers and restarts an unresponsive website after three failed health
+checks, allowing 90 seconds for startup. Each worker retains an isolated process
+job and global mutex, preventing duplicates and limiting stops to owned workers.
+A scheduled retry also recovers a supervisor that exits unexpectedly.
+
+Health and ownership records: `runtime/server-status.json`,
+`runtime/background-site.json`, `runtime/background-tunnel.json`.
+Logs: `runtime/supervisor.log`, `runtime/site.out.log`, `runtime/site.err.log`,
+`runtime/tunnel.out.log`, `runtime/tunnel.err.log`; previous worker logs are kept
+with the `.previous` suffix. These files and local runtime settings are ignored
+by Git. `Verify-Background.ps1`, run as administrator, records task configuration
+and the supervisor's account in `runtime/background-verification.json`.
+
+This improves automatic recovery; it cannot keep a site available through a
+power failure, Windows sleep, or loss of Internet. Restoring old data or building
+new output still requires `Stop.bat` before touching the live database or build.
