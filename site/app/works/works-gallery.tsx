@@ -5,7 +5,7 @@ import { Camera, Languages, Maximize2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import AccountLink from '@/components/account-link';
 import PhotoLightbox, { type GalleryPhoto } from '@/components/photo-lightbox';
-import { categoriesForWork, workCategories, type WorkCategory } from '@/lib/work-categories';
+import { categoriesForWork, uniqueWorkPhotos, workCategories, type WorkCategory } from '@/lib/work-categories';
 import { builtInServicePhotos, parseHiddenBuiltInPhotos, serviceOptions, serviceVisibilityKey, type ServiceSlug } from '@/lib/services';
 
 type Upload = { id: string; url: string; filename: string; alt_ka: string; alt_en: string };
@@ -30,10 +30,10 @@ export default function WorksGallery() {
   }, []);
   const hidden = new Set(parseHiddenBuiltInPhotos(cms?.settings?.hidden_builtin_photos));
   const enabled = serviceOptions.filter((service) => service.slug !== 'towing' && cms?.settings?.[serviceVisibilityKey(service.slug)] !== 'false');
-  const photos: WorkPhoto[] = cms ? enabled.flatMap((service) => [
+  const photos: WorkPhoto[] = cms ? uniqueWorkPhotos(enabled.flatMap((service) => [
     ...builtInServicePhotos[service.slug].filter((photo) => !hidden.has(photo.src)).map((photo) => ({ ...photo, service: service.slug })),
     ...(cms.galleries?.[service.slug] ?? []).map((photo) => ({ src: photo.url, filename: photo.filename, ka: photo.alt_ka || photo.filename, en: photo.alt_en || photo.filename, service: service.slug })),
-  ]).map((photo) => ({ ...photo, categories: categoriesForWork(photo, photo.service) })) : [];
+  ]).map((photo) => ({ ...photo, categories: categoriesForWork(photo, photo.service) }))) : [];
   const servicePhotos = filter === 'all' ? photos : photos.filter((photo) => photo.service === filter);
   const visible = topic === 'all' ? servicePhotos : servicePhotos.filter((photo) => photo.categories.includes(topic));
   const topics = workCategories.filter((category) => category.always || photos.some((photo) => photo.categories.includes(category.id)));

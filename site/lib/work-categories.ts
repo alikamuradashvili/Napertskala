@@ -10,8 +10,6 @@ export const workCategories = [
   { id: 'canopies', ka: 'ფარდულები', en: 'Canopies', always: false },
   { id: 'structures', ka: 'ლითონის კონსტრუქციები', en: 'Metal structures', always: false },
   { id: 'engraving', ka: 'გრავირება', en: 'Engraving', always: false },
-  { id: 'skewers', ka: 'შამფურები', en: 'Skewer sets', always: false },
-  { id: 'decor', ka: 'დეკორი', en: 'Decor', always: false },
   { id: 'electrical', ka: 'ელექტრო სამუშაოები', en: 'Electrical work', always: false },
   { id: 'diagnostics', ka: 'ავტო დიაგნოსტიკა', en: 'Car diagnostics', always: false },
   { id: 'other', ka: 'სხვა ნამუშევრები', en: 'Other work', always: false },
@@ -34,15 +32,15 @@ const builtIn: Record<string, WorkCategory[]> = {
   'spiral-staircase-detail.jpg': ['stairs'],
   'industrial-frame-fabrication-3.jpg': ['structures'],
   'canopy-frame-painted.jpg': ['canopies', 'garden'],
-  'personalized-georgian-skewer-sets-display-1.jpeg': ['skewers', 'engraving'],
-  'personalized-georgian-skewer-sets-display-2.jpeg': ['skewers', 'engraving'],
-  'engraved-skewer-set-grill-wide.jpeg': ['skewers', 'engraving'],
-  'engraved-skewer-set-grill-close.jpeg': ['skewers', 'engraving'],
-  'engraved-skewer-set-finished.jpeg': ['skewers', 'engraving'],
+  'personalized-georgian-skewer-sets-display-1.jpeg': ['engraving'],
+  'personalized-georgian-skewer-sets-display-2.jpeg': ['engraving'],
+  'engraved-skewer-set-grill-wide.jpeg': ['engraving'],
+  'engraved-skewer-set-grill-close.jpeg': ['engraving'],
+  'engraved-skewer-set-finished.jpeg': ['engraving'],
   'laser-engraving-process.jpeg': ['engraving'],
-  'motsamkvrelo-engraved-panel.jpeg': ['decor', 'engraving'],
-  'engraved-skewer-set-outdoor.jpeg': ['skewers', 'engraving'],
-  'motsamkvrelo-design-black-white.jpeg': ['decor', 'engraving'],
+  'motsamkvrelo-engraved-panel.jpeg': ['engraving'],
+  'engraved-skewer-set-outdoor.jpeg': ['engraving'],
+  'motsamkvrelo-design-black-white.jpeg': ['engraving'],
 };
 const keywords: Partial<Record<WorkCategory, RegExp>> = {
   gazebos: /ფანჩატურ|პერგოლ|gazebo|pergola/i,
@@ -53,9 +51,7 @@ const keywords: Partial<Record<WorkCategory, RegExp>> = {
   'heavy-equipment': /მძიმე ტექნიკ|ექსკავატორ|კოვშ|excavator|bucket|heavy.?equipment|heavy.?machinery/i,
   canopies: /ფარდულ|გადახურვ|canop|awning|carport/i,
   structures: /კონსტრუქცი|სამრეწველო|industrial|steel.?frame|metal.?structur/i,
-  engraving: /გრავირ|engravi/i,
-  skewers: /შამფურ|skewer/i,
-  decor: /დეკორ|პანო|decor|panel/i,
+  engraving: /გრავირ|engravi|შამფურ|skewer|დეკორ|პანო|decor|panel/i,
 };
 export function categoriesForWork(photo: { src: string; ka: string; en: string; filename?: string }, service: ServiceSlug): WorkCategory[] {
   const filename = photo.src.split('/').pop() ?? '';
@@ -70,4 +66,28 @@ export function categoriesForWork(photo: { src: string; ka: string; en: string; 
   if (service === 'diagnostics' && !tags.includes('diagnostics')) tags.push('diagnostics');
   if (service === 'excavator' && !tags.includes('heavy-equipment')) tags.push('heavy-equipment');
   return tags.length ? tags : ['other'];
+}
+// Alternative shots of the same engraving display/project share a portfolio slot.
+// The service gallery and source files are kept intact. If a preferred photo is
+// hidden, an available alternate can still represent that project.
+const engravingPhotoGroups: Record<string, string> = {
+  'personalized-georgian-skewer-sets-display-1.jpeg': 'personalized-display',
+  'personalized-georgian-skewer-sets-display-2.jpeg': 'personalized-display',
+  'engraved-skewer-set-grill-wide.jpeg': 'skewer-grill-display',
+  'engraved-skewer-set-grill-close.jpeg': 'skewer-grill-display',
+  'engraved-skewer-set-finished.jpeg': 'finished-skewer-set',
+  'engraved-skewer-set-outdoor.jpeg': 'finished-skewer-set',
+  'motsamkvrelo-engraved-panel.jpeg': 'engraved-panel',
+  'motsamkvrelo-design-black-white.jpeg': 'engraved-panel',
+};
+export function uniqueWorkPhotos<T extends { src: string }>(photos: T[]): T[] {
+  const seen = new Set<string>();
+  return photos.filter((photo) => {
+    const filename = photo.src.split('/').pop() ?? '';
+    const group = photo.src.startsWith('/services/laser-cutting/') ? engravingPhotoGroups[filename] : undefined;
+    const key = group ? `engraving-project:${group}` : photo.src;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
