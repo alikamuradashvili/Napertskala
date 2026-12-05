@@ -23,6 +23,7 @@ export type BuiltInServicePhoto = { src: string; ka: string; en: string; tall: b
 
 export const builtInServicePhotos: Record<ServiceSlug, BuiltInServicePhoto[]> = {
   welding: [
+    { src: '/services/welding/steel-garden-gazebo.jpg', ka: 'ლითონის ბაღის ფანჩატური განათებით', en: 'Welded steel garden gazebo with lighting', tall: false },
     { src: '/services/welding/custom-brazier-welded-finished.jpeg', ka: 'შეკვეთით დამზადებული მაყალი ხის თაროებით', en: 'Custom welded brazier with wooden shelves', tall: false },
     { src: '/services/welding/canopy-frame-installation.jpg', ka: 'ლითონის ფარდულის კონსტრუქციის მონტაჟი', en: 'Steel canopy structure installation', tall: false },
     { src: '/services/welding/equipment-bucket-repair-2.jpg', ka: 'მძიმე ტექნიკის კოვშის აღდგენა', en: 'Heavy-equipment bucket restoration', tall: true },
